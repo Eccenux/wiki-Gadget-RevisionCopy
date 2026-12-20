@@ -56,6 +56,10 @@ class RevisionCopyTools {
 
 	/** For diff view. */
 	initDiff() {
+		this.initDiffOld();
+		this.initDiffNewer();
+	}
+	initDiffNewer() {
 		const container = document.querySelector('.diff-title .diff-side-added');
 		if (!container || !this.newId) {
 			return;
@@ -66,6 +70,20 @@ class RevisionCopyTools {
 		toolbar.append(
 			this.createButton(this.i18n.copyDiff, () => this.copyDiff()),
 			this.createButton(this.i18n.copyRevision, () => this.copyRevision(this.newId))
+		);
+
+		container.append(toolbar);
+	}
+	initDiffOld() {
+		const container = document.querySelector('.diff-title .diff-side-deleted');
+		if (!container || !this.oldId) {
+			return;
+		}
+
+		const toolbar = document.createElement('div');
+		toolbar.className = 'diff-tools';
+		toolbar.append(
+			this.createButton(this.i18n.copyRevision, () => this.copyRevision(this.oldId))
 		);
 
 		container.append(toolbar);
