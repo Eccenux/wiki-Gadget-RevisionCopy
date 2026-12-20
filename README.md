@@ -1,0 +1,15 @@
+# RevCopy Tools
+
+A MediaWiki gadget created to make it easy to copy wikitext from diff etc. Should be helpful in reviews.
+
+## Features
+
+- Copy changes between revisions in the unified diff format.
+- Copy the full wikitext of a revision in a diff.
+- Copy the full wikitext of a current revision (no matter if in a diff or not).
+
+## Purpose
+
+DiffTools simplifies reviewing Wikipedia edits using generative AI (genAI). You can use the copied text with your favorite genAI chat to check either a diff or the full text. Content is copied to the clipboard (rather than automatically submitted to an AI provider) so you can easily use your own subscription and your own AI settings.
+
+You can also use it to check for typos, etc., or for editing in an external editor.
