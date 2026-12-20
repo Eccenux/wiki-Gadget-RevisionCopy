@@ -1,0 +1,13 @@
+{
+	"name": "wiki-revcopy-tools",
+	"type": "commonjs",
+	"scripts": {
+		"deploy-dev": "node wikiploy-dev.mjs",
+		"deploy": "node wikiploy.mjs",
+		"lint": "npx eslint"
+	},
+	"devDependencies": {
+		"eslint": "8.x",
+		"wikiploy": "2.x"
+	}
+}
