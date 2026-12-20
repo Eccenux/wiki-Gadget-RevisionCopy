@@ -9,11 +9,15 @@
 <nowiki>
 **/
 class RevisionCopyTools {
-	constructor() {
+	/**
+	 * @param {RevisionCopyApi} revapi 
+	 */
+	constructor(revapi) {
+		this.revapi = revapi;
+		// page ~const
 		this.oldId = mw.config.get('wgDiffOldId');
 		this.newId = mw.config.get('wgDiffNewId');
 		this.curId = mw.config.get('wgCurRevisionId');
-		this.pageName = mw.config.get('wgPageName');
 		/** Revision text cache. */
 		this.revisionCache = new Map();
 
@@ -81,7 +85,7 @@ class RevisionCopyTools {
 			try {
 				await callback();
 			} catch (error) {
-				mw.notify(error.message, { type: 'error' });
+				mw.notify(error.message || String(error), { type: 'error' });
 			} finally {
 				button.disabled = false;
 				button.textContent = label + '📋';
@@ -92,11 +96,42 @@ class RevisionCopyTools {
 		return button;
 	}
 
+	/** @private Copy text to clipboard. */
+	async copyText(text) {
+		await navigator.clipboard.writeText(text);
+		mw.notify(this.i18n.copied);
+	}
+	/** @private Copy cached text or fetch it first. */
+	async copyCached(key, fetchFun) {
+		if (!this.revisionCache.has(key)) {
+			this.revisionCache.set(key, await fetchFun());
+		}
+		await this.copyText(this.revisionCache.get(key));
+	}
+
+	/** Copy rev to clipboard (cached). */
+	async copyRevision(revisionId) {
+		await this.copyCached(revisionId, () =>
+			this.revapi.getRevisionText(revisionId)
+		);
+	}
+
+	/** Copy diff to clipboard (cached). */
+	async copyDiff() {
+		const key = this.oldId + '.' + this.newId;
+		await this.copyCached(key, () =>
+			this.revapi.getDiffText(this.oldId, this.newId)
+		);
+	}
+}
+class RevisionCopyApi {
+	constructor() {
+	}
 	/** Read rev wikitext. */
 	async getRevisionText(revisionId) {
-		const url = mw.util.getUrl(this.pageName, {
+		const url = mw.util.wikiScript() + '?' + new URLSearchParams({
 			action: 'raw',
-			oldid: revisionId
+			oldid: revisionId,
 		});
 
 		const response = await fetch(url);
@@ -106,26 +141,40 @@ class RevisionCopyTools {
 
 		return response.text();
 	}
-
-	/** @private Copy text to clipboard. */
-	async copyText(text) {
-		await navigator.clipboard.writeText(text);
-		mw.notify(this.i18n.copied);
+	/** Read unified diff. */
+	async getDiffText(old, newer) {
+		let body = await this.getDiff(old, newer);
+		return await this.parseDiff(body);
 	}
+	/** @private Read diff data. */
+	async getDiff(old, newer) {
+		const api = new mw.Api();
+		const data = await api.get({
+			action: 'compare',
+			fromrev: old,
+			torev: newer,
+			difftype: 'unified',
+			prop: 'diff',
+			formatversion: 2,
+		});
 
-	/** Copy rev to clipboard (cached). */
-	async copyRevision(revisionId) {
-		if (!this.revisionCache.has(revisionId)) {
-			const text = await this.getRevisionText(revisionId);
-			this.revisionCache.set(revisionId, text);
-		}
-		await this.copyText(this.revisionCache.get(revisionId));
+		return data.compare.body;
+	}
+	/** @private Parse diff data. */
+	async parseDiff(body) {
+		const doc = new DOMParser().parseFromString(body, 'text/html');
+		const pre = doc.querySelector('pre');
+		return pre ? pre.textContent : '';
 	}
 }
 
-mw.loader.using('mediawiki.util').then(() => {
+mw.loader.using([
+	'mediawiki.util',
+	'mediawiki.api'
+]).then(() => {
 	$(function () {
-		new RevisionCopyTools().init();
+		let api = new RevisionCopyApi();
+		(new RevisionCopyTools(api)).init();
 	});
 });
 
