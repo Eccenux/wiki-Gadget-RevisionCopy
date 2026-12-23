@@ -86,7 +86,6 @@ class RevisionCopyTools {
 	createToolbar() {
 		const toolbar = document.createElement('div');
 		toolbar.className = 'diff-tools';
-		toolbar.style.cssText = `margin-top: 1em;`;
 		return toolbar;
 	}
 
@@ -188,10 +187,74 @@ class RevisionCopyApi {
 	}
 }
 
+/** CSS */
+let RevisionCopyToolsCss = `
+.diff-tools{
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 1em;
+
+	button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		padding: 4px 10px;
+		min-height: 28px;
+		box-sizing: border-box;
+		border: 1px solid var(--border-color-base, #a2a9b1);
+		border-radius: 3px;
+		background: var(--background-color-interactive-subtle, #f8f9fa);
+		color: var(--color-base, #202122);
+		cursor: pointer;
+		transition: background-color 100ms, border-color 100ms;
+	}
+
+	.copy-diff {
+		--copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 1H17V18H3Z M7 7H13M10 4.5V9.5 M7 13H13'/%3E%3C/svg%3E");
+	}
+	.copy-revision {
+		--copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 2H18V18H3Z M8 6H6V14H8 M12 6H14V14H12'/%3E%3C/svg%3E");
+	}
+
+	button {
+		&::before {
+			content: '';
+			width: 16px;
+			height: 16px;
+			flex: none;
+			background-color: currentColor;
+			mask: var(--copy-icon) center / contain no-repeat;
+		}
+
+		&:hover:not(:disabled) {
+			background: var(--background-color-interactive-subtle--hover, #eaecf0);
+		}
+
+		&:active:not(:disabled) {
+			background: var(--background-color-interactive-subtle--active, #dadde3);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--border-color-progressive, #36c);
+			outline-offset: 2px;
+		}
+
+		&:disabled {
+			opacity: 0.55;
+			cursor: wait;
+		}
+	}
+}
+`;
+
 mw.loader.using([
 	'mediawiki.util',
 	'mediawiki.api'
 ]).then(() => {
+	mw.util.addCSS(RevisionCopyToolsCss);
 	$(function () {
 		let api = new RevisionCopyApi();
 		(new RevisionCopyTools(api)).init();
