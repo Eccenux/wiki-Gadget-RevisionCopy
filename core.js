@@ -23,13 +23,15 @@ class RevisionCopyTools {
 
 		/**
 		 * Default translations.
-		 * Use the `userjs.revcopytools.preinit` hook to override them.
+		 * Use the `userjs.revcopytools.preinit` to setup this and other i18n props
+		 * or use `...ready` hook to override final i18n.
 		 */
 		this.i18n = {
 			copyDiff: 'Kopiuj diff',
 			copyRevision: 'Kopiuj wikikod',
 			copied: 'Skopiowano do schowka',
 		};
+		this.i18nFallback = this.i18n;
 		this.i18nOther = {
 			en: {
 				copyDiff: 'Copy diff',
@@ -49,8 +51,10 @@ class RevisionCopyTools {
 	/** Prepare translations. */
 	initI18n(lang) {
 		if (typeof lang != 'string') lang = mw.config.get('wgUserLanguage');
-		if ((lang in this.i18nOther) && (typeof this.i18nOther[lang] === 'object')) {
-			this.i18n = { ...this.i18n, ...this.i18nOther[lang] };
+		if (this.i18nOther && (lang in this.i18nOther) && (typeof this.i18nOther[lang] === 'object')) {
+			this.i18n = { ...this.i18nFallback, ...this.i18nOther[lang] };
+		} else {
+			this.i18n = { ...this.i18nFallback, ...this.i18n };
 		}
 	}
 
