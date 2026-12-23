@@ -1,4 +1,4 @@
-# RevCopy Tools
+# RevCopyTools
 
 A MediaWiki gadget created to make it easy to copy wikitext from diff etc. Should be helpful in reviews.
 
@@ -15,7 +15,7 @@ mw.loader.load('https://pl.wikipedia.org/w/index.php?title=MediaWiki:Gadget-revc
 
 ## Purpose
 
-DiffTools simplifies reviewing Wikipedia edits using generative AI (genAI). You can use the copied text with your favorite genAI chat to check either a diff or the full text. Content is copied to the clipboard (rather than automatically submitted to an AI provider) so you can easily use your own subscription and your own AI settings.
+RevCopyTools (RCT) simplifies reviewing Wikipedia edits using generative AI (genAI). You can use the copied text with your favorite genAI chat to check either a diff or the full text. Content is copied to the clipboard (rather than automatically submitted to an AI provider) so you can easily use your own subscription and your own AI settings.
 
 You can also use it to check for typos, etc., or for editing in an external editor.
 

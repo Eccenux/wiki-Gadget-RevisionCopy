@@ -32,8 +32,8 @@ class RevisionCopyTools {
 			copyRevision: 'Kopiuj wikikod',
 			copied: 'Skopiowano do schowka',
 
-			genAiPromptDiff: wikiShort + ': Podaj prawdopodobieństwo użycia genSI, sprawdź poprawność ISBN oraz poprawność linków w przypisach (czy działają), ogólnie sprawdź poprawność i wiarygodność przypisów.',
-			genAiPromptRevision: '',
+			genAiPromptDiff: wikiShort + ': Oceń diff. Podaj prawdopodobieństwo użycia genSI (tylko dla większych zmian), sprawdź poprawność ISBN oraz poprawność linków w przypisach (czy działają), ogólnie sprawdź poprawność i wiarygodność przypisów.',
+			genAiPromptRevision: wikiShort + ': Podaj prawdopodobieństwo użycia genSI, sprawdź poprawność ISBN oraz poprawność linków w przypisach (czy działają), ogólnie sprawdź poprawność i wiarygodność przypisów.',
 
 			withPrompt: 'Z promptem',
 			promptSettings: 'Ustawienia promptów',
@@ -51,7 +51,7 @@ class RevisionCopyTools {
 				copyRevision: 'Copy wikitext',
 				copied: 'Copied to clipboard',
 
-				genAiPromptDiff: wikiShort + ': Assess the likelihood of generative AI use, verify ISBNs, check whether reference links are working, and assess the accuracy and reliability of references overall.',
+				genAiPromptDiff: wikiShort + ': Assess this diff. Check the likelihood of generative AI use (for large changes), verify ISBNs, check whether reference links are working, and assess the accuracy and reliability of references overall.',
 				genAiPromptRevision: wikiShort + ': Assess the likelihood of generative AI use, verify ISBNs, check whether reference links are working, and assess the accuracy and reliability of references overall.',
 
 				withPrompt: 'With prompt',
