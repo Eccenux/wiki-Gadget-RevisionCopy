@@ -45,7 +45,6 @@ class RevisionCopyTools {
 		};
 		this.i18n.genAiPromptRevision = this.i18n.genAiPromptDiff;
 
-		this.i18nFallback = this.i18n;
 		this.i18nOther = {
 			en: {
 				copyDiff: 'Copy diff',
@@ -60,6 +59,11 @@ class RevisionCopyTools {
 				cancel: 'Cancel',
 				save: 'Save',
 			},
+		};
+		const siteLang = mw.config.get('wgContentLanguage');
+		this.i18nFallback = {
+			...this.i18n,
+			...(siteLang === 'pl' ? {} : this.i18nOther.en),
 		};
 	}
 

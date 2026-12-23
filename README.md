@@ -2,6 +2,11 @@
 
 A MediaWiki gadget created to make it easy to copy wikitext from diff etc. Should be helpful in reviews.
 
+Install in your common.js:
+```js
+mw.loader.load('https://pl.wikipedia.org/w/index.php?title=MediaWiki:Gadget-revcopy-tools-core.js&action=raw&ctype=text/javascript');
+```
+
 ## Features
 
 - Copy changes between revisions in the unified diff format.
