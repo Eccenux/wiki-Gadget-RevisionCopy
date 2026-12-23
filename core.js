@@ -66,8 +66,8 @@ class RevisionCopyTools {
 		}
 		const toolbar = this.createToolbar();
 		toolbar.append(
-			this.createButton(this.i18n.copyDiff, () => this.copyDiff()),
-			this.createButton(this.i18n.copyRevision, () => this.copyRevision(this.newId))
+			this.createButton('copy-diff', this.i18n.copyDiff, () => this.copyDiff()),
+			this.createButton('copy-revision', this.i18n.copyRevision, () => this.copyRevision(this.newId))
 		);
 		container.append(toolbar);
 	}
@@ -78,7 +78,7 @@ class RevisionCopyTools {
 		}
 		const toolbar = this.createToolbar();
 		toolbar.append(
-			this.createButton(this.i18n.copyRevision, () => this.copyRevision(this.oldId))
+			this.createButton('copy-revision', this.i18n.copyRevision, () => this.copyRevision(this.oldId))
 		);
 		container.append(toolbar);
 	}
@@ -91,8 +91,9 @@ class RevisionCopyTools {
 	}
 
 	/** Clipboard button. */
-	createButton(label, callback) {
+	createButton(className, label, callback) {
 		const button = document.createElement('button');
+		button.className = className;
 		button.type = 'button';
 		button.textContent = label + '📋';
 
