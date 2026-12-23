@@ -291,23 +291,27 @@ class RevisionCopySettings {
 			this.i18n.genAiPromptRevision
 		);
 
-		const createButton = (text, value, type = 'submit') => {
+		const toolbar = document.createElement('div');
+		toolbar.className = 'rct-toolbar';
+		form.append(toolbar);
+		const createButton = (key, value, type = 'submit') => {
 			const button = document.createElement('button');
 			button.type = type;
-			button.textContent = text;
+			button.textContent = this.i18n[key];
+			button.className = key;
 			button.value = value;
-			form.append(button);
+			toolbar.append(button);
 			return button;
 		};
 
-		const reset = createButton(this.i18n.reset, '', 'button');
+		createButton('save', 'save');
+		createButton('cancel', 'cancel');
+
+		const reset = createButton('reset', '', 'button');
 		reset.addEventListener('click', () => {
 			diff.value = this.defaultPrompts.diff;
 			revision.value = this.defaultPrompts.revision;
 		});
-
-		createButton(this.i18n.cancel, 'cancel');
-		createButton(this.i18n.save, 'save');
 
 		dialog.addEventListener('close', () => {
 			if (dialog.returnValue === 'save') {
@@ -429,6 +433,60 @@ let RevisionCopyToolsCss = `
 		&:disabled {
 			opacity: 0.55;
 			cursor: wait;
+		}
+	}
+}
+
+/* settings */
+.diff-tools .prompt-controls {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+
+	label {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		cursor: pointer;
+	}
+
+	button::before {
+		display: none;
+	}
+}
+.revcopytools-settings {
+	width: min(600px, 90vw);
+	box-sizing: border-box;
+	background: var(--background-color-base, #fff);
+	color: var(--color-base, #202122);
+	border: 1px solid var(--border-color-base, #a2a9b1);
+	border-radius: 4px;
+	padding: 1em;
+
+	label {
+		display: block;
+		margin-bottom: 1em;
+	}
+
+	textarea {
+		display: block;
+		width: 100%;
+		box-sizing: border-box;
+		font: inherit;
+		color: inherit;
+		background: inherit;
+	}
+
+	button {
+		margin-inline-end: 6px;
+	}
+	
+	.rct-toolbar {
+		display: flex;
+		gap: 4px;
+
+		.reset {
+			margin-inline-start: auto;
 		}
 	}
 }
