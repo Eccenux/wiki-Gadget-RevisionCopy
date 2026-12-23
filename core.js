@@ -51,6 +51,9 @@ class RevisionCopyTools {
 				copyRevision: 'Copy wikitext',
 				copied: 'Copied to clipboard',
 
+				genAiPromptDiff: wikiShort + ': Assess the likelihood of generative AI use, verify ISBNs, check whether reference links are working, and assess the accuracy and reliability of references overall.',
+				genAiPromptRevision: wikiShort + ': Assess the likelihood of generative AI use, verify ISBNs, check whether reference links are working, and assess the accuracy and reliability of references overall.',
+
 				withPrompt: 'With prompt',
 				promptSettings: 'Prompt settings',
 				promptDiff: 'Diff prompt',
