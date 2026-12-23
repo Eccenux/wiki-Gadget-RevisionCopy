@@ -21,16 +21,21 @@ class RevisionCopyTools {
 		/** Revision text cache. */
 		this.revisionCache = new Map();
 
+		let wikiShort = mw.config.get('wgWikiID');
+
 		/**
 		 * Default translations.
-		 * Use the `userjs.revcopytools.preinit` to setup this and other i18n props
+		 * Use the `userjs.revcopytools.preinit` to set up this and other i18n props
 		 * or use `...ready` hook to override final i18n.
 		 */
 		this.i18n = {
 			copyDiff: 'Kopiuj diff',
 			copyRevision: 'Kopiuj wikikod',
 			copied: 'Skopiowano do schowka',
+			genAiPromptDiff: wikiShort + ': Podaj prawdopodobieństwo użycia genSI, sprawdź poprawność ISBN oraz poprawność linków w przypisach (czy działają), ogólnie sprawdź poprawność i wiarygodność przypisów.',
+			genAiPromptRevision: '',
 		};
+		this.i18n.genAiPromptRevision = this.i18n.genAiPromptDiff;
 		this.i18nFallback = this.i18n;
 		this.i18nOther = {
 			en: {
@@ -125,25 +130,27 @@ class RevisionCopyTools {
 		mw.notify(this.i18n.copied);
 	}
 	/** @private Copy cached text or fetch it first. */
-	async copyCached(key, fetchFun) {
+	async copyCached(key, fetchFun, prompt = '') {
 		if (!this.revisionCache.has(key)) {
 			this.revisionCache.set(key, await fetchFun());
 		}
-		await this.copyText(this.revisionCache.get(key));
+		let text = this.revisionCache.get(key);
+		if (prompt) text = prompt + '\n\n```\n' + text + '\n```';
+		await this.copyText(text);
 	}
 
 	/** Copy rev to clipboard (cached). */
 	async copyRevision(revisionId) {
-		await this.copyCached(revisionId, () =>
-			this.revapi.getRevisionText(revisionId)
+		await this.copyCached(revisionId, () => this.revapi.getRevisionText(revisionId),
+			this.i18n.genAiPromptRevision
 		);
 	}
 
 	/** Copy diff to clipboard (cached). */
 	async copyDiff() {
 		const key = this.oldId + '.' + this.newId;
-		await this.copyCached(key, () =>
-			this.revapi.getDiffText(this.oldId, this.newId)
+		await this.copyCached(key, () => this.revapi.getDiffText(this.oldId, this.newId),
+			this.i18n.genAiPromptDiff
 		);
 	}
 }
