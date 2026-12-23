@@ -18,3 +18,7 @@ mw.loader.load('https://pl.wikipedia.org/w/index.php?title=MediaWiki:Gadget-revc
 DiffTools simplifies reviewing Wikipedia edits using generative AI (genAI). You can use the copied text with your favorite genAI chat to check either a diff or the full text. Content is copied to the clipboard (rather than automatically submitted to an AI provider) so you can easily use your own subscription and your own AI settings.
 
 You can also use it to check for typos, etc., or for editing in an external editor.
+
+## GUI
+
+<img alt="enwiki diff screen" src="https://raw.githubusercontent.com/Eccenux/wiki-Gadget-RevisionCopy/refs/heads/main/img/diff-en.png">
