@@ -42,6 +42,10 @@ class RevisionCopyTools {
 			reset: 'Przywróć domyślne',
 			cancel: 'Anuluj',
 			save: 'Zapisz',
+
+			editAuthor: 'Autor edycji',
+			editComment: 'Opis zmian',
+			unknownAuthor: 'Nieznany lub ukryty',
 		};
 		this.i18n.genAiPromptRevision = this.i18n.genAiPromptDiff;
 
@@ -61,6 +65,10 @@ class RevisionCopyTools {
 				reset: 'Restore defaults',
 				cancel: 'Cancel',
 				save: 'Save',
+
+				editAuthor: 'Edit author',
+				editComment: 'Edit summary',
+				unknownAuthor: 'Unknown or hidden',
 			},
 		};
 		const siteLang = mw.config.get('wgContentLanguage');
@@ -162,23 +170,34 @@ class RevisionCopyTools {
 			this.revisionCache.set(key, await fetchFun());
 		}
 		let text = this.revisionCache.get(key);
-		if (this.settings.withPrompt && prompt) text = prompt + '\n\n```\n' + text + '\n```';
+		if (this.settings.withPrompt && prompt) text = prompt + '\n\n' + text;
 		await this.copyText(text);
 	}
 
 	/** Copy rev to clipboard (cached). */
 	async copyRevision(revisionId) {
-		await this.copyCached(revisionId, () => this.revapi.getRevisionText(revisionId),
+		let fetchFun = async () => {
+			let text = await this.revapi.getRevisionText(revisionId);
+			return '```\n' + text + '\n```';
+		};
+		await this.copyCached(revisionId, fetchFun,
 			this.i18n.genAiPromptRevision
 		);
 	}
 
-	/** Copy diff to clipboard (cached). */
+	/** Copy diff data to clipboard (cached). */
 	async copyDiff() {
 		const key = this.oldId + '.' + this.newId;
-		await this.copyCached(key, () => this.revapi.getDiffText(this.oldId, this.newId),
-			this.i18n.genAiPromptDiff
-		);
+		let fetchFun = async () => {
+			const diff = await this.revapi.getDiffText(this.oldId, this.newId);
+			return [
+				`${this.i18n.editAuthor}: ${diff.user ?? this.i18n.unknownAuthor}`,
+				`${this.i18n.editComment}: ${diff.comment ?? ''}`,
+				'',
+				'```\n' + diff.text + '\n```',
+			].join('\n');
+		};
+		await this.copyCached(key, fetchFun, this.i18n.genAiPromptDiff);
 	}
 }
 /**
@@ -355,10 +374,14 @@ class RevisionCopyApi {
 
 		return response.text();
 	}
-	/** Read unified diff. */
+	/** Read unified diff with revision metadata. */
 	async getDiffText(old, newer) {
-		let body = await this.getDiff(old, newer);
-		return await this.parseDiff(body);
+		const diff = await this.getDiff(old, newer);
+		return {
+			text: await this.parseDiff(diff.body),
+			user: diff.touser ?? null,
+			comment: diff.tocomment ?? null,
+		};
 	}
 	/** @private Read diff data. */
 	async getDiff(old, newer) {
@@ -368,11 +391,11 @@ class RevisionCopyApi {
 			fromrev: old,
 			torev: newer,
 			difftype: 'unified',
-			prop: 'diff',
+			prop: 'diff|user|comment',
 			formatversion: 2,
 		});
 
-		return data.compare.body;
+		return data.compare;
 	}
 	/** @private Parse diff data. */
 	async parseDiff(body) {
