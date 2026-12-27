@@ -194,8 +194,8 @@ class RevisionCopyTools {
 			const diff = await this.revapi.getDiffText(this.oldId, this.newId);
 			return [
 				`${this.i18n.article}: ${mw.config.get('wgTitle')}`,
-				`${this.i18n.editAuthor}: ${diff.user ?? this.i18n.unknownAuthor}`,
-				`${this.i18n.editComment}: ${diff.comment ?? ''}`,
+				`${this.i18n.editAuthor}: ${diff.user ? diff.user : this.i18n.unknownAuthor}`,
+				`${this.i18n.editComment}: ${diff.comment ? diff.comment : '–'}`,
 				'',
 				'```\n' + diff.text + '\n```',
 			].join('\n');
