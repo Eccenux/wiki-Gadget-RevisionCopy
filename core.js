@@ -85,7 +85,9 @@ class RevisionCopyTools {
 		this.initI18n();
 		this.settings = new RevisionCopySettings(this.i18n);
 		this.settings.init();
-		this.initDiff();
+		if (!this.initDiff()) {
+			this.initCurrentRevision();
+		}
 		mw.hook('userjs.revcopytools.ready').fire(this);
 	}
 
@@ -99,15 +101,32 @@ class RevisionCopyTools {
 		}
 	}
 
+	/** For a new article (with FlaggedRevs). */
+	initCurrentRevision() {
+		const container = document.querySelector('#mw-fr-revision-messages');
+		if (!container || !this.curId) {
+			return false;
+		}
+
+		const toolbar = this.createToolbar();
+		toolbar.append(
+			this.createButton('copy-revision', this.i18n.copyRevision,
+				() => this.copyRevision(this.curId)),
+			this.settings.createPromptControls()
+		);
+		container.append(toolbar);
+		return true;
+	}
+
 	/** For diff view. */
 	initDiff() {
 		this.initDiffOld();
-		this.initDiffNewer();
+		return this.initDiffNewer();
 	}
 	initDiffNewer() {
 		const container = document.querySelector('.diff-title .diff-side-added');
 		if (!container || !this.newId) {
-			return;
+			return false;
 		}
 		const toolbar = this.createToolbar();
 		toolbar.append(
@@ -116,6 +135,7 @@ class RevisionCopyTools {
 		);
 		toolbar.append(this.settings.createPromptControls());
 		container.append(toolbar);
+		return true;
 	}
 	initDiffOld() {
 		const container = document.querySelector('.diff-title .diff-side-deleted');
@@ -179,8 +199,14 @@ class RevisionCopyTools {
 	/** Copy rev to clipboard (cached). */
 	async copyRevision(revisionId) {
 		let fetchFun = async () => {
-			let text = await this.revapi.getRevisionText(revisionId);
-			return '```\n' + text + '\n```';
+			const rev = await this.revapi.getRevisionText(revisionId);
+			return [
+				`${this.i18n.article}: ${mw.config.get('wgTitle')}`,
+				`${this.i18n.editAuthor}: ${rev.user ? rev.user : this.i18n.unknownAuthor}`,
+				`${this.i18n.editComment}: ${rev.comment ? rev.comment : '–'}`,
+				'',
+				'```\n' + rev.text + '\n```',
+			].join('\n');
 		};
 		await this.copyCached(revisionId, fetchFun,
 			this.i18n.genAiPromptRevision
@@ -363,19 +389,28 @@ class RevisionCopySettings {
 class RevisionCopyApi {
 	constructor() {
 	}
-	/** Read rev wikitext. */
+	/** Read rev wikitext with metadata. */
 	async getRevisionText(revisionId) {
-		const url = mw.util.wikiScript() + '?' + new URLSearchParams({
-			action: 'raw',
-			oldid: revisionId,
+		const api = new mw.Api();
+		const data = await api.get({
+			action: 'query',
+			prop: 'revisions',
+			revids: revisionId,
+			rvprop: 'content|user|comment',
+			rvslots: 'main',
+			formatversion: 2,
 		});
 
-		const response = await fetch(url);
-		if (!response.ok) {
-			throw new Error(`HTTP ${response.status}`);
+		const revision = data.query?.pages?.[0]?.revisions?.[0];
+		if (!revision || revision.slots?.main?.content == null) {
+			throw new Error('Revision content unavailable');
 		}
 
-		return response.text();
+		return {
+			text: revision.slots.main.content,
+			user: revision.user ?? null,
+			comment: revision.comment ?? null,
+		};
 	}
 	/** Read unified diff with revision metadata. */
 	async getDiffText(old, newer) {
