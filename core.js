@@ -43,6 +43,7 @@ class RevisionCopyTools {
 			cancel: 'Anuluj',
 			save: 'Zapisz',
 
+			article: 'Artykuł',
 			editAuthor: 'Autor edycji',
 			editComment: 'Opis zmian',
 			unknownAuthor: 'Nieznany lub ukryty',
@@ -66,6 +67,7 @@ class RevisionCopyTools {
 				cancel: 'Cancel',
 				save: 'Save',
 
+				article: 'Article',
 				editAuthor: 'Edit author',
 				editComment: 'Edit summary',
 				unknownAuthor: 'Unknown or hidden',
@@ -191,6 +193,7 @@ class RevisionCopyTools {
 		let fetchFun = async () => {
 			const diff = await this.revapi.getDiffText(this.oldId, this.newId);
 			return [
+				`${this.i18n.article}: ${mw.config.get('wgTitle')}`,
 				`${this.i18n.editAuthor}: ${diff.user ?? this.i18n.unknownAuthor}`,
 				`${this.i18n.editComment}: ${diff.comment ?? ''}`,
 				'',
