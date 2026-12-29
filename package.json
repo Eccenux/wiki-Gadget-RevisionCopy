@@ -7,7 +7,9 @@
 		"lint": "npx eslint"
 	},
 	"devDependencies": {
-		"eslint": "8.x",
+		"@eslint/js": "^9.39.5",
+		"eslint": "^9.39.5",
+		"globals": "^17.15.1",
 		"wikiploy": "2.x"
 	}
 }
