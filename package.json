@@ -1,8 +1,9 @@
 {
 	"name": "wiki-revcopy-tools",
-	"type": "commonjs",
+	"type": "module",
 	"scripts": {
-		"build": "esbuild src/main.js --bundle --legal-comments=inline --outfile=dist/yourGadgetName.js",
+		"build-smp": "esbuild src/main.js --bundle --legal-comments=inline --outfile=dist/yourGadgetName.js",
+		"build": "node build.mjs",
 
 		"deploy-dev": "node wikiploy-dev.mjs",
 		"deploy": "node wikiploy.mjs",

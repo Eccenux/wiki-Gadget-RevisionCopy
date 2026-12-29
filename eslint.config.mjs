@@ -12,7 +12,7 @@ export default defineConfig([
 			// async/await is fully handled by the wiki-minifier: https://phabricator.wikimedia.org/T277675
 			// and Grade A has been set to ES2019 in Aug 2026: https://phabricator.wikimedia.org/T419142
 			ecmaVersion: 2019,
-			sourceType: 'script',
+			sourceType: 'module',
 			globals: {
 				...globals.browser,
 				...globals.node,
@@ -32,7 +32,7 @@ export default defineConfig([
 	{
 		files: ['**/*.mjs'],
 		languageOptions: {
-			ecmaVersion: 2021,
+			ecmaVersion: 2023,
 			sourceType: 'module',
 			globals: {
 				...Object.fromEntries(

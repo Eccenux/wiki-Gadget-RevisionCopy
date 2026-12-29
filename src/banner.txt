@@ -1,0 +1,10 @@
+/**
+	Revision Copy Tools (RCT).
+
+	https://github.com/Eccenux/wiki-Gadget-RevisionCopy/blob/main/README.md
+
+	Authors:
+	* [[:pl:User:Nux|Maciej Nux Jaros]]
+
+<nowiki>
+**/
