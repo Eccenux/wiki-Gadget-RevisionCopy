@@ -315,8 +315,8 @@ class RevisionCopySettings {
 	/** Apply stored prompts. */
 	loadPromptSettings() {
 		const prompts = mw.storage.getObject(this.promptSettingsKey);
-		this.i18n.genAiPromptDiff = prompts?.diff ?? this.defaultPrompts.diff;
-		this.i18n.genAiPromptRevision = prompts?.revision ?? this.defaultPrompts.revision;
+		this.i18n.genAiPromptDiff = (prompts && prompts.diff) || this.defaultPrompts.diff;
+		this.i18n.genAiPromptRevision = (prompts && prompts.revision) || this.defaultPrompts.revision;
 	}
 
 	/** Open prompt settings dialog. */
@@ -401,24 +401,28 @@ class RevisionCopyApi {
 			formatversion: 2,
 		});
 
-		const revision = data.query?.pages?.[0]?.revisions?.[0];
-		if (!revision || revision.slots?.main?.content == null) {
+		const page = data.query && data.query.pages && data.query.pages[0];
+		const revision = page && page.revisions && page.revisions[0];
+		const main = revision && revision.slots && revision.slots.main;
+
+		if (!main || main.content == null) {
 			throw new Error('Revision content unavailable');
 		}
 
 		return {
-			text: revision.slots.main.content,
-			user: revision.user ?? null,
-			comment: revision.comment ?? null,
+			text: main.content,
+			user: revision.user != null ? revision.user : null,
+			comment: revision.comment != null ? revision.comment : null,
 		};
 	}
+
 	/** Read unified diff with revision metadata. */
 	async getDiffText(old, newer) {
 		const diff = await this.getDiff(old, newer);
 		return {
 			text: await this.parseDiff(diff.body),
-			user: diff.touser ?? null,
-			comment: diff.tocomment ?? null,
+			user: diff.touser != null ? diff.touser : null,
+			comment: diff.tocomment != null ? diff.tocomment : null,
 		};
 	}
 	/** @private Read diff data. */
