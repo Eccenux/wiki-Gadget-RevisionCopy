@@ -2,12 +2,18 @@
 	"name": "wiki-revcopy-tools",
 	"type": "commonjs",
 	"scripts": {
+		"build": "esbuild src/main.js --bundle --legal-comments=inline --outfile=dist/yourGadgetName.js",
+
 		"deploy-dev": "node wikiploy-dev.mjs",
 		"deploy": "node wikiploy.mjs",
+		"rollout-dev": "npm run build && npm run deploy-dev",
+		"rollout": "npm run build && npm run deploy",
 		"lint": "npx eslint"
 	},
 	"devDependencies": {
 		"@eslint/js": "^9.39.5",
+		"esbuild": "^0.28.2",
+
 		"eslint": "^9.39.5",
 		"globals": "^17.15.1",
 		"wikiploy": "2.x"

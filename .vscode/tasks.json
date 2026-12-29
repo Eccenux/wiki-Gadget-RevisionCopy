@@ -31,7 +31,7 @@
 			"group": "none",
 			"problemMatcher": [],
 			"label": "Run dev rollout",
-			"detail": "Run rollout script (browserify & wikiploy)"
+			"detail": "Run rollout script (build & wikiploy)"
 		},
 		{
 			"type": "npm",
@@ -39,7 +39,7 @@
 			"group": "none",
 			"problemMatcher": [],
 			"label": "Run rollout",
-			"detail": "Run rollout script (browserify & wikiploy)"
+			"detail": "Run rollout script (build & wikiploy)"
 		},
 		{
 			"type": "npm",
