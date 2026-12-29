@@ -2,6 +2,8 @@ import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
 
 await build({
+	logLevel: 'info',
+	
 	entryPoints: ['src/main.js'],
 	outfile: 'dist/core.js',
 	bundle: true,

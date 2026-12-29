@@ -1,3 +1,6 @@
+/**
+ * Main class.
+ */
 export class RevisionCopyTools {
 	/**
 	 * @param {RevisionCopyApi} revapi 

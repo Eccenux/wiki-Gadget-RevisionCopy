@@ -8,7 +8,7 @@ import { DeployConfig } from 'wikiploy';
 export function addConfig(configs, site, isRelease = false) {
 	let deploymentName = isRelease ? 'MediaWiki:Gadget-revcopy-tools-' : '~/revcopy-tools-';
 	configs.push(new DeployConfig({
-		src: 'core.js',
+		src: 'dist/core.js',
 		dst: `${deploymentName}core.js`,
 		site,
 		nowiki: false,

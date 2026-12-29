@@ -1,3 +1,6 @@
+/**
+ * API helper.
+ */
 export class RevisionCopyApi {
 	constructor() {
 	}
